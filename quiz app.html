@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title> Quiz APP</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Gochi+Hand&family=Kaushan+Script&family=Knewave&family=Story+Script&display=swap');
+        body {
+            margin: 0;
+            height: 100vh;
+            background: url('your-bg.jpg') no-repeat center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('img.jpg');
+
+            background-repeat: no-repeat;
+
+            background-size: cover;
+
+            background-position: center;
+        }
+
+        .card {
+            width: 320px;
+            padding: 30px;
+            text-align: center;
+            color: #000;
+
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        
+
+        h1 {
+            font-size: 20px;
+            margin: 0 0 12px
+        }
+
+        #question {
+            font-size: 18px;
+            margin: 12px 0
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .option {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #d8e0ea;
+            background: #fafbff;
+            cursor: pointer;
+            text-align: left
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #90caf9
+        }
+
+        #nextBtn {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border: 0;
+            background: #325272;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        #nextBtn:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        #result {
+            font-weight: 700;
+            text-align: center;
+            margin-top: 14px
+        }
+
+        .small {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+            text-align: center
+        }
+        #restartBtn{
+            background-color: #325272;
+            border-radius: 5px;
+            width: 100px;
+            height: 50px;
+        }
+        #restartBtn:hover{
+            box-shadow:  0 8px 30px rgba(0, 0, 0, 0.4);
+            background-color: lightblue;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Simple Quiz </h1>
+        <div id="quizArea">
+            <div id="question">Question text</div>
+            <div class="options" id="options"></div>
+            <button id="nextBtn" disabled>Next</button>
+        </div>
+
+        <div id="resultArea" style="display:none">
+            <div id="result"></div>
+            <h2>Thank You🐰</h2>
+            <div style="text-align:center;margin-top:12px">
+                <button id="restartBtn">Play Again</button>
+            </div>
+        </div>
+
+
+
+        <script>
+            const quizData = [
+                { q: " what's css full form?", options: ["cascading style sheet", "hyper text markup language", "coding style sheet", "java script"], answer: 0 },
+                { q: "2 + 2 = ?", options: ["3", "4", "5", "6"], answer: 1 },
+                { q: "Which is the largest planet?", options: ["Earth", "Jupiter", "Mars", "Venus"], answer: 1 },
+                { q: "HTML stands for?", options: ["Hyper Text Markup Language", "High Task Make Language", "Home Tool Markup Language", "None"], answer: 0 },
+                { q: "Which animal is known as the King of the Jungle?", options: ["Elephant", "Lion", "Tiger", "Bear"], answer: 1 },
+                { q: "what is National Flower?", options: ["jasmine", "roja", "lavender", "Lotus"], answer: 3 },
+                { q: "full form of sql?", options: ["sample query language", "Structured Query Language", "style query learn", "none"], answer: 1 },
+                { q: " what is list using bracket?", options: ["[]", "()", "{}", "``"], answer: 0 },
+                { q: "why to use python?", options: ["database", "variable", "output ", "Backend"], answer: 3 },
+                { q: "choose the correct syntaxfor Dictionary?", options: ["a ={name}", "a=(value)", "var={key:value}", "{key}"], answer: 2 },
+                // { q: "?",options: ["","","",""],answer:},
+                // { q: "?",options: ["","","",""],answer:},
+                // { q: "?",options: ["","","",""],answer:},
+                // { q: "?",options: ["","","",""],answer:},
+                // { q: "?",options: ["","","",""],answer:}
+            ];
+
+            let current = 0;
+            const answers = new Array(quizData.length).fill(null);
+
+            const qEl = document.getElementById('question');
+            const optionsEl = document.getElementById('options');
+            const nextBtn = document.getElementById('nextBtn');
+            const resultArea = document.getElementById('resultArea');
+            const quizArea = document.getElementById('quizArea');
+            const resultEl = document.getElementById('result');
+            const restartBtn = document.getElementById('restartBtn');
+
+            function loadQuestion() {
+                nextBtn.disabled = true;            // disable until user selects
+                optionsEl.innerHTML = '';
+                const q = quizData[current];
+                qEl.textContent = `${current + 1}. ${q.q}`;
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'option';
+                    btn.textContent = opt;
+                    btn.dataset.idx = idx;
+                    // restore previous selection if any
+                    if (answers[current] === idx) btn.classList.add('selected');
+
+                    btn.addEventListener('click', () => {
+                        // clear selection visuals
+                        [...optionsEl.children].forEach(c => c.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        answers[current] = idx;       // store selection (no scoring yet)
+                        nextBtn.disabled = false;
+                    });
+                    optionsEl.appendChild(btn);
+                });
+
+                // change Next text on last question
+                nextBtn.textContent = (current === quizData.length - 1) ? 'Finish' : 'Next';
+            }
+
+            nextBtn.addEventListener('click', () => {
+                // ensure answer saved (should be because Next is enabled only after select)
+                if (answers[current] === null) {
+                    alert('Please select an answer.');
+                    return;
+                }
+                if (current < quizData.length - 1) {
+                    current++;
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            });
+
+            function showResult() {
+                let score = 0;
+                quizData.forEach((q, i) => {
+                    if (answers[i] === q.answer) score++;
+                });
+                quizArea.style.display = 'none';
+                resultArea.style.display = 'block';
+                resultEl.textContent = `You scored ${score} out of ${quizData.length} (${Math.round(score / quizData.length * 100)}%)`;
+            }
+
+            restartBtn.addEventListener('click', () => {
+                current = 0;
+                for (let i = 0; i < answers.length; i++) answers[i] = null;
+                resultArea.style.display = 'none';
+                quizArea.style.display = 'block';
+                loadQuestion();
+            });
+
+            // initial load
+            loadQuestion();
+        </script>
+</body>
+
+</html>
